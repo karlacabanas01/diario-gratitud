@@ -1,0 +1,39 @@
+name: Deploy to AWS S3 (Solo S3)
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Bajar código
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 2. Instalar Node
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # 3. Construir proyecto
+      - name: Install and Build
+        run: |
+          npm install
+          npm run build
+
+      # 4. Configurar credenciales AWS
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+
+      # 5. Subir a S3 (¡Y listo!)
+      - name: Deploy to S3
+        run: aws s3 sync ./dist s3://${{ secrets.AWS_S3_BUCKET }} --delete
