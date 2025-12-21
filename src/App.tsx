@@ -13,13 +13,13 @@ function App() {
   const [justAddedId, setJustAddedId] = useState<string | null>(null);
 
   useEffect(() => {
-    loadEntries();
-  }, []);
+    const fetchData = async () => {
+      const data = await getEntries();
+      setEntries(data);
+    };
 
-  const loadEntries = async () => {
-    const data = await getEntries();
-    setEntries(data);
-  };
+    fetchData();
+  }, []);
 
   const handleSubmit = async () => {
     if (!newText.trim()) return;
